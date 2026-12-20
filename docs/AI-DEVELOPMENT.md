@@ -1,0 +1,2 @@
+# Development record
+ChatGPT assisted with requirements, architecture and the test plan. Codex implemented code, synthetic fixtures, documentation and automation. A fresh installation exposed an SQL file permission problem. Codex traced the failure to the database container reading a host mount and adjusted setup to grant read access to the non-secret schema. A fresh database then initialized successfully. Automated tests do not establish human acceptance or a comprehensive security audit.

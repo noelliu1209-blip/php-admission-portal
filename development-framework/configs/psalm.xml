@@ -1,0 +1,3 @@
+<psalm resolveFromConfigFile="false" errorLevel="3" xmlns="https://getpsalm.org/schema/config">
+<projectFiles><directory name="src"/><directory name="public"/></projectFiles>
+</psalm>

@@ -1,0 +1,37 @@
+name: Verify application
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: docker build -t portal-quality development-framework/docker
+      - run: docker run --rm --network none -v "$PWD:/project:ro" portal-quality
+  package-and-trial:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Package and extract into an empty directory
+        run: |
+          python3 development-framework/scripts/package.py
+          unzip -q dist/Application.zip -d "$RUNNER_TEMP/trial"
+      - name: Exercise all five cases with a disposable database
+        run: |
+          python3 -m venv "$RUNNER_TEMP/qa"
+          source "$RUNNER_TEMP/qa/bin/activate"
+          pip install playwright==1.55.0
+          export TRIAL_BROWSER=$(command -v google-chrome)
+          export WEB_PORT=3190 COMPOSE_PROJECT_NAME=portalqa TEST_OUTAGE=yes
+          bash development-framework/scripts/trial.sh "$RUNNER_TEMP/trial"

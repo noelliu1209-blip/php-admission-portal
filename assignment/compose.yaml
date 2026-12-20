@@ -1,0 +1,30 @@
+name: linden-trial
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_DATABASE: admission
+      MYSQL_USER: admission
+      MYSQL_PASSWORD: ${DB_PASS:?Run bash setup.sh}
+    volumes:
+      - records:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h127.0.0.1 -uadmission admission -e 'SELECT reference FROM applications LIMIT 0'"]
+      interval: 3s
+      retries: 40
+  web:
+    build: .
+    environment:
+      DB_PASS: ${DB_PASS}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:80"
+    volumes:
+      - files:/private/uploads
+volumes:
+  records:
+  files:

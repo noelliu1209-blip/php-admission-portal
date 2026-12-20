@@ -1,0 +1,11 @@
+.env
+.env.*
+*.pem
+*.key
+*.log
+vendor/
+node_modules/
+__pycache__/
+.phpunit*
+dist/
+uploads/

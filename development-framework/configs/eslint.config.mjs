@@ -1,0 +1,1 @@
+export default [{ignores:['public/js/jquery.min.js']},{languageOptions:{globals:{location:'readonly',FormData:'readonly'}},rules:{'no-undef':'error','no-unused-vars':'error','no-eval':'error','no-implied-eval':'error','eqeqeq':'error'}}];

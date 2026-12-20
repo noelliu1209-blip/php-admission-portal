@@ -1,0 +1,2 @@
+# Reusable review guidance
+Use a disposable Compose project and synthetic data. Preserve the public directory boundary. Validate input server-side and check session ownership on every retrieval. Use parameterized SQL and escape output in its destination context. Keep local settings, uploads and reports out of commits. Record what actually ran. Copy this guidance into a consuming project only after adapting the paths and scope.
