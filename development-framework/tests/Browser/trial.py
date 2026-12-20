@@ -11,7 +11,7 @@ def counts():
     rows = compose('exec','-T','db','sh','-c','MYSQL_PWD="$MYSQL_PASSWORD" mysql -N -uadmission admission -e "'+sql+'"')
     return (*map(int,rows.split()),len(compose('exec','-T','web','ls','/private/uploads').split()))
 
-url = 'http://127.0.0.1:'+os.getenv('WEB_PORT','8080')
+url = 'http://127.0.0.1:'+os.getenv('WEB_PORT','8087')
 sample = next(csv.DictReader(open('samples/applicants.csv')))
 pdf = Path('samples/application.pdf')
 video = Path('samples/introduction.mp4')

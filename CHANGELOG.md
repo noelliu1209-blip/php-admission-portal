@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.2
+- Changed the default local port to 8087. Existing WEB_PORT overrides still take precedence.
+
 ## 1.2.1
 - Documented development rules, phases, review gates, CI, proposed deployment and security monitoring.
 - Clarified the upload, private retrieval and error paths. Application code and database schema remain unchanged from 1.2.0.

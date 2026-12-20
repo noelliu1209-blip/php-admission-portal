@@ -1,7 +1,7 @@
 # Local installation
-Use Linux, macOS or WSL with Docker running, Compose v2 supporting --wait, Bash, OpenSSL and internet for the first image build. From this directory run `bash setup.sh`. The script creates a private .env on first use. Keep it with this installation. Port 8080 must be free. For a parallel trial set both WEB_PORT and COMPOSE_PROJECT_NAME to unique values.
+Use Linux, macOS or WSL with Docker running, Compose v2 supporting --wait, Bash, OpenSSL and internet for the first image build. From this directory run `bash setup.sh`. The script creates a private .env on first use. Keep it with this installation. Port 8087 must be free. For a parallel trial set both WEB_PORT and COMPOSE_PROJECT_NAME to unique values.
 
-Visit http://127.0.0.1:8080/ and use a row from samples/applicants.csv. Attach samples/application.pdf and samples/introduction.mp4, tick the acknowledgement and submit. Refresh the receipt, open the PDF and seek in the video. Cookies, JavaScript and a compatible media decoder are needed.
+Visit http://127.0.0.1:8087/ and use a row from samples/applicants.csv. Attach samples/application.pdf and samples/introduction.mp4, tick the acknowledgement and submit. Refresh the receipt, open the PDF and seek in the video. Cookies, JavaScript and a compatible media decoder are needed.
 
 Use `docker compose ps` to check readiness. The SQL schema runs on first initialization only. Use `docker compose stop` to pause. Run setup again to restart. To permanently erase all submissions in this trial, run `docker compose down -v`. Do not publish this local setup on the internet.
 

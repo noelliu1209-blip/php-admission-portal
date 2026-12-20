@@ -22,7 +22,7 @@ cd assignment
 bash setup.sh
 ```
 
-Open http://127.0.0.1:8080/ and follow the [sample walkthrough](assignment/README.md). No development tools are needed to run the form.
+Open http://127.0.0.1:8087/ and follow the [sample walkthrough](assignment/README.md). No development tools are needed to run the form.
 
 ![Admission form](docs/screenshots/form.png)
 ![Receipt with the reference masked for publication](docs/screenshots/receipt.png)
