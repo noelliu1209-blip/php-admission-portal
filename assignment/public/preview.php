@@ -9,7 +9,12 @@ if (!is_string($ref) || !isset($_SESSION['owned'][$ref]) || !in_array($type,['pd
 }
 session_write_close();
 try {
-    $query = database()->prepare('SELECT storage_key,mime,bytes FROM application_files WHERE reference=? AND kind=?');
+    $db=database();
+    if (jobState($db,$ref)!=='ready') {
+        http_response_code(423);
+        exit;
+    }
+    $query = $db->prepare('SELECT storage_key,mime,bytes FROM application_files WHERE reference=? AND kind=?');
     $query->execute([$ref,$type]);
     $row = $query->fetch(PDO::FETCH_ASSOC);
     if (!$row || !preg_match('/^[a-f0-9]{32}$/D',$row['storage_key']) || !($stream=fopen(UPLOADS.$row['storage_key'],'rb'))) {

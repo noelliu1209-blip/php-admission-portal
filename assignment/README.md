@@ -4,3 +4,6 @@ Use Linux, macOS or WSL with Docker running, Compose v2 supporting --wait, Bash,
 Visit http://127.0.0.1:8080/ and use a row from samples/applicants.csv. Attach samples/application.pdf and samples/introduction.mp4, tick the acknowledgement and submit. Refresh the receipt, open the PDF and seek in the video. Cookies, JavaScript and a compatible media decoder are needed.
 
 Use `docker compose ps` to check readiness. The SQL schema runs on first initialization only. Use `docker compose stop` to pause. Run setup again to restart. To permanently erase all submissions in this trial, run `docker compose down -v`. Do not publish this local setup on the internet.
+
+## Overload controls
+Use .env.example as a reference after setup. Keep DB_PASS private. Run bash setup.sh after changing limits. Switch modes with `docker compose exec -T web php /var/www/src/ops.php peak`. Other commands are status, emergency, maintenance and normal. Only the basic profile is required. See [the runbook](../docs/OPERATIONS.md) in the repository or OPERATIONS.md in the ZIP for optional processing and recovery.

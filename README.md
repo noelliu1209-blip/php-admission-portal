@@ -26,3 +26,6 @@ Open http://127.0.0.1:8080/ and follow the [sample walkthrough](assignment/READM
 
 ![Admission form](docs/screenshots/form.png)
 ![Receipt with the reference masked for publication](docs/screenshots/receipt.png)
+
+## Capacity and recovery
+See the [operator runbook](docs/OPERATIONS.md) for live modes, queue limits, worker profiles and failure handling.

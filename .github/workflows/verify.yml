@@ -35,3 +35,12 @@ jobs:
           export TRIAL_BROWSER=$(command -v google-chrome)
           export WEB_PORT=3190 COMPOSE_PROJECT_NAME=portalqa TEST_OUTAGE=yes
           bash development-framework/scripts/trial.sh "$RUNNER_TEMP/trial"
+      - name: Verify bounded concurrency and worker recovery
+        run: |
+          source "$RUNNER_TEMP/qa/bin/activate"
+          export TRIAL_BROWSER=$(command -v google-chrome)
+          export WEB_PORT=3191 COMPOSE_PROJECT_NAME=resci PROCESSING=verify QUEUE_LIMIT=3
+          cd assignment
+          bash setup.sh
+          docker compose --profile processing build worker
+          python ../development-framework/tests/Recovery/capacity.py
