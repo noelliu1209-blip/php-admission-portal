@@ -18,3 +18,5 @@ TEST_OUTAGE=yes bash development-framework/scripts/trial.sh
 ```
 
 This temporarily stops the selected database and leaves synthetic records. Remove only that trial with `docker compose -f assignment/compose.yaml down -v` using the same environment. Optional fixture regeneration needs FFmpeg and ReportLab and runs from assignment/. Run python development-framework/scripts/package.py from the project root to export the standalone application. It uses an explicit file list. No assessment report is published by the workflow.
+
+See [development flow](codex/DEVELOPMENT-FLOW.md), [coding rules](codex/RULES.md) and the [proposed monitoring plan](security/MONITORING.md).
