@@ -32,7 +32,7 @@ try {
     }
     $ref = bin2hex(random_bytes(16));
     $db = database();
-    admission($db,$token,false,array_sum(array_column($files,3)));
+    admission($db,$token,false,$files['pdf'][3],$files['video'][3]);
     $db->prepare('INSERT INTO applications (reference,full_name,email,phone,programme,statement_text) VALUES (?,?,?,?,?,?)')
        ->execute([$ref,$name,$email,$phone,$programme,$statement]);
     $insert = $db->prepare('INSERT INTO application_files (reference,kind,storage_key,mime,bytes) VALUES (?,?,?,?,?)');

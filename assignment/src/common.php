@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__."/control.php";
+require_once __DIR__."/runtime.php";
 ini_set('display_errors','0');
 session_start(['cookie_httponly'=>true,'cookie_samesite'=>'Lax',
     'cookie_secure'=>isset($_SERVER['HTTPS']),'use_strict_mode'=>true]);

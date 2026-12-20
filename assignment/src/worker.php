@@ -37,6 +37,9 @@ function work(PDO $db): bool {
     $max=setting('JOB_ATTEMPTS',10);
     $ttl=setting('SCAN_TIMEOUT',300)*2+120;
     $db->beginTransaction();
+    // Keep a shared lock only during the claim, never during file processing.
+    $paused=$db->query('SELECT paused FROM processing_control WHERE id=1 FOR SHARE')->fetchColumn();
+    if ($paused===false || (int)$paused!==0) { $db->commit(); return false; }
     $job=$db->query("SELECT * FROM processing_jobs WHERE status IN ('pending','running')
         AND available<=NOW() ORDER BY available,created LIMIT 1 FOR UPDATE SKIP LOCKED")->fetch(PDO::FETCH_ASSOC);
     if (!$job) { $db->commit(); return false; }

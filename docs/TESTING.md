@@ -20,3 +20,5 @@ docker compose --profile processing build worker
 python ../development-framework/tests/Recovery/capacity.py
 ```
 Four clients compete for two emergency slots. The suite checks expiry, maintenance, repeated submission, backlog rejection, a reclaimed lease and blocked previews after an unavailable scan. It does not measure maximum production throughput.
+
+The recovery suite also changes live slot, queue, retry, storage and attachment settings, rejects an above-ceiling value, verifies the rendered limit and actual attachment rejection, and checks history and rollback. It starts a worker while paused, verifies no claim, resumes it and compares container IDs and StartedAt timestamps across changes. This demonstrates live control without restart. It does not benchmark throughput.
