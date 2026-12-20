@@ -37,7 +37,7 @@ function backlog(PDO $db): int {
     return (int)$db->query("SELECT COUNT(*) FROM processing_jobs WHERE status IN ('pending','running')")->fetchColumn();
 }
 // Serialize capacity changes only. The web server has already received the body on submit.
-function admission(PDO $db, string $token, bool $reserve, int $size=0): void {
+function admission(PDO $db, string $token, bool $reserve, int $pdf=0, int $video=0): void {
     $db->beginTransaction();
     $mode=$db->query('SELECT mode FROM operations WHERE id=1 FOR UPDATE')->fetchColumn();
     $lookup=$db->prepare('SELECT reference FROM receipts WHERE token=?');
@@ -46,12 +46,13 @@ function admission(PDO $db, string $token, bool $reserve, int $size=0): void {
         $db->commit();
         receipt($ref,200);
     }
-    [$cap,$retry]=match ($mode) {
-        'normal'=>[100,10], 'peak'=>[6,30], 'emergency'=>[2,120],
-        default=>[0,300]
-    };
+    $cfg=limits($db,$mode);
+    $retry=$cfg['retry_after'];
+    $cap=$cfg['active_uploads'];
     if (!$cap) fail(503,'Maintenance in progress.', $retry);
-    $cap=min($cap,setting('ACTIVE_UPLOADS',100));
+    if ($pdf>$cfg['max_pdf_mb']*1048576 || $video>$cfg['max_video_mb']*1048576)
+        fail(422,'Size limit changed. Check your files and refresh the form.');
+    $size=$pdf+$video;
     $db->exec('DELETE FROM reservations WHERE expires<=NOW()');
     $check=$db->prepare('SELECT COUNT(*) FROM reservations WHERE token=?');
     $check->execute([$token]);
@@ -59,12 +60,12 @@ function admission(PDO $db, string $token, bool $reserve, int $size=0): void {
     if (!$reserve && !$owned) fail(409,'Upload reservation expired. Submit again.');
     $others=(int)$db->query('SELECT COUNT(*) FROM reservations')->fetchColumn()-$owned;
     if ($reserve && $others >= $cap) fail(429,'All upload slots are busy.', $retry);
-    if (processing()!=='off' && backlog($db)+($reserve?$others:0)>=setting('QUEUE_LIMIT',10000))
+    if (processing()!=='off' && backlog($db)+($reserve?$others:0)>=$cfg['queue_limit'])
         fail(503,'Processing backlog is full.', $retry);
     $used=(int)$db->query('SELECT COALESCE(SUM(bytes),0) FROM application_files')->fetchColumn();
-    $limit=setting('STORAGE_LIMIT_MB',1048576)*1048576;
+    $limit=$cfg['storage_limit_mb']*1048576;
     if ($used+$size>$limit || $used>=$limit || disk_free_space(UPLOADS)<$size+52428800)
-        fail(503,'Storage capacity reached.',300);
+        fail(503,'Storage capacity reached.', $retry);
     if ($reserve) {
         $ttl=setting('RESERVATION_SECONDS',1800);
         $db->prepare('INSERT IGNORE INTO reservations VALUES (?,TIMESTAMPADD(SECOND,?,NOW()))')->execute([$token,$ttl]);

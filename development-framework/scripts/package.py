@@ -8,7 +8,7 @@ parser.add_argument('--app', type=Path, default=Path('assignment'))
 parser.add_argument('--pdf', type=Path)
 args = parser.parse_args()
 files = """compose.yaml Dockerfile .dockerignore setup.sh database/schema.sql
-.env.example database/resilience.sql public/reserve.php src/control.php src/ops.php src/worker.php src/common.php src/range.php public/index.php public/submit.php public/preview.php
+.env.example ops.sh src/runtime.php database/resilience.sql public/reserve.php src/control.php src/ops.php src/worker.php src/common.php src/range.php public/index.php public/submit.php public/preview.php
 public/style.css public/js/jquery.min.js public/js/LICENSE.txt public/js/form.js
 samples/application.pdf samples/introduction.mp4 samples/applicants.csv""".split()
 out = Path('dist')

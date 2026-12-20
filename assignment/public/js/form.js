@@ -31,7 +31,8 @@ $('form').on('submit', function (event) {
     }
   }
   const open = result => location.assign('/?ref=' + encodeURIComponent(result.reference));
-  $.post('/reserve.php', {csrf:data.get('csrf'), request:data.get('request')}, null, 'json')
+  $.post('/reserve.php', {csrf:data.get('csrf'), request:data.get('request'),
+    pdf_bytes:data.get('pdf').size,video_bytes:data.get('video').size}, null, 'json')
     .done(result => {
       if (result.reference) return open(result);
       button.text('Submitting…');

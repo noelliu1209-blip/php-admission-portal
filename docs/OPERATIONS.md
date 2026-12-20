@@ -2,17 +2,58 @@
 
 Run commands in assignment/ using the same Compose project and port as setup. Use synthetic data. The basic profile is for local assessment. Its default is direct preview with no background scan.
 
-## Live controls
+## Change a running trial
+
+Run these commands from the application directory. Use bash ops.sh if your ZIP utility drops executable bits. Set OPS_OPERATOR to a non-sensitive incident label, for example OPS_OPERATOR=shift-2. It is a self-reported label, not authentication. Only trusted Docker operators should have this access.
+
+| Change | Command | Recreate? | Rebuild? |
+|---|---|---|---|
+| Live mode and limits | bash ops.sh mode peak or set commands below | No | No |
+| Stop new job claims | bash ops.sh pause processing | No | No |
+| Resume existing workers | bash ops.sh resume processing | No | No |
+| Scale an existing worker image | docker compose --profile processing up -d --no-build --scale worker=2 worker | Added replicas only | No |
+| Change .env ceilings, driver, CPU, memory or timeout | docker compose up -d --no-build with the same profiles | Changed services | No |
+| Edit PHP, JS, bundled php.ini or Dockerfile | bash setup.sh with the same profiles | Changed services | Yes |
+| Install this upgrade | Back up, then bash setup.sh to build images and apply additive SQL | Yes | Yes |
+
+A restart alone does not load changed Compose environment variables. Include COMPOSE_PROFILES=processing or COMPOSE_PROFILES=processing,antivirus when relevant. Starting a missing image requires a build or pull. Do not change database credentials through these controls.
+
+### Incident quick reference
+
+Inspect status and history before changing anything. Save the previous values privately if you need an exact rollback. Each command commits separately.
 
 ```sh
-docker compose exec -T web php /var/www/src/ops.php status
-docker compose exec -T web php /var/www/src/ops.php peak
-docker compose exec -T web php /var/www/src/ops.php emergency
-docker compose exec -T web php /var/www/src/ops.php maintenance
-docker compose exec -T web php /var/www/src/ops.php normal
+bash ops.sh status
+bash ops.sh history
+bash ops.sh mode peak
+bash ops.sh set active_uploads 3
+bash ops.sh set queue_limit 50
+bash ops.sh set retry_after 45
+bash ops.sh set max_pdf_mb 3
+bash ops.sh set max_video_mb 15
+bash ops.sh set storage_limit_mb 512
 ```
 
-Each command sets one mode, effective on the next capacity check. Status reports mode, last change, active reservations, job counts, oldest creation time by state, processing policy and recorded bytes. No public administrative route exists. A mode survives container restarts. Record operator, reason and time in your incident log.
+These are examples, not a preset. Limits are positive integers. Use status to see ceilings, overrides, effective values, processing policy, pause flag, revision, stored bytes, job counts and active leases. Storage and file sizes are MiB. retry_after is 1 to 3600 seconds and overrides mode advice including maintenance. The smaller of the environment ceiling, mode cap and requested limit wins for upload slots. A new storage quota never removes files. Avoid lowering published file limits during an open intake without notice.
+
+- If submissions spike, use mode peak, then mode emergency. Confirm 429 and Retry-After on excess reservations. The browser waits for a manual retry.
+- If the queue grows, check oldest job time and dependency health. Lower queue_limit to bound new work. Check spare memory before scaling. A full queue returns 503. Basic mode has no queue.
+- If workers exhaust CPU, use pause processing. Existing claims may finish. New work can still queue. Use mode maintenance as well to stop submissions. Resume does not start stopped containers or bypass checks.
+- If file sizes change, reload the form. The preflight checks declared bytes and the final save checks actual bytes under the admission lock. Previously issued reservations can fail new size or storage checks. The browser has no live push connection.
+- If the DB is down the CLI cannot change state. Restore it first. Freeze ingress at the service layer if needed.
+
+### Roll back deliberately
+
+```sh
+bash ops.sh unset retry_after
+bash ops.sh resume processing
+bash ops.sh mode normal
+bash ops.sh history
+```
+
+Use unset KEY to remove one override, or set KEY VALUE to restore a recorded value. Mode normal alone retains overrides and pause state. **bash ops.sh restore normal** clears ALL overrides, returns to normal and resumes claims. It does not change .env or reset data. Verify with status. History shows the last 20 revisions. Changes persist in MySQL across restarts. Restrict database access and plan retention for this log.
+
+### Mode defaults
 
 | Mode | New unexpired reservations | Retry advice | Existing work |
 |---|---:|---:|---|
@@ -25,7 +66,7 @@ Lower caps do not cancel issued leases except that maintenance blocks saves. Loa
 
 ## Configuration and activation
 
-Start with bash setup.sh. Append selected lines from .env.example to .env without replacing DB_PASS. Run bash setup.sh again to apply Compose settings and the additive database/resilience.sql migration. Back up both data volumes before upgrading a populated installation. Use a new project for experiments. Do not reuse v1.0 code with held files since it cannot enforce the new preview gate.
+Start with bash setup.sh. Append selected lines from .env.example to .env without replacing DB_PASS. Use the matrix above for subsequent changes. setup.sh also applies the additive database/resilience.sql migration. Back up both data volumes before upgrading a populated installation. Use a new project for experiments. Do not reuse v1.0 code with held files since it cannot enforce the new preview gate.
 
 | Setting | Default and units | Action |
 |---|---|---|

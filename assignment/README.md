@@ -7,3 +7,6 @@ Use `docker compose ps` to check readiness. The SQL schema runs on first initial
 
 ## Overload controls
 Use .env.example as a reference after setup. Keep DB_PASS private. Run bash setup.sh after changing limits. Switch modes with `docker compose exec -T web php /var/www/src/ops.php peak`. Other commands are status, emergency, maintenance and normal. Only the basic profile is required. See [the runbook](../docs/OPERATIONS.md) in the repository or OPERATIONS.md in the ZIP for optional processing and recovery.
+
+## Live settings (v1.2)
+From this directory run `bash ops.sh status`, then for example `bash ops.sh set active_uploads 3`. Use `bash ops.sh unset active_uploads` to return to the mode default within the environment ceiling. In worker mode use `bash ops.sh pause processing` and `bash ops.sh resume processing`. These operations do not restart Docker. The initial upgrade requires setup.sh once.
