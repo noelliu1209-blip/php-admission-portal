@@ -22,14 +22,23 @@ $receipt = is_string($ref) && isset($_SESSION['owned'][$ref]);
 <?php if ($receipt): $safe=htmlspecialchars($ref,ENT_QUOTES,'UTF-8'); ?>
 <section>
 <b>APPLICATION REFERENCE</b><p class="ref"><?= $safe ?></p>
+<?php
+try { $state=jobState(database(),$ref); } catch (Throwable) { $state='unavailable'; }
+if ($state!=='ready'): ?>
+<h2>Preview on hold</h2>
+<p>Status: <?= htmlspecialchars($state) ?>. Files stay private until checks pass.</p>
+<p><?= $state==='failed'?'Contact the operator.':'Refresh this page later to check progress.' ?></p>
+<?php else: ?>
 <h2>Review your files</h2>
 <a href="/preview.php?ref=<?= $safe ?>&amp;type=pdf" target="_blank" rel="noopener">Open PDF in a new tab ↗</a>
 <iframe title="Uploaded PDF" src="/preview.php?ref=<?= $safe ?>&amp;type=pdf"></iframe>
 <video controls preload="metadata" src="/preview.php?ref=<?= $safe ?>&amp;type=video"></video>
+<?php endif ?>
 <a href="/">Start another application →</a>
 </section>
 <?php else: ?>
 <form method="post" action="/submit.php" enctype="multipart/form-data">
+<input type="hidden" name="request" value="<?= bin2hex(random_bytes(16)) ?>">
 <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf']) ?>">
 <h2><em>01</em> Personal details</h2>
 <label>Full name<input name="name" maxlength="100" required autocomplete="off"></label>
@@ -40,8 +49,8 @@ $receipt = is_string($ref) && isset($_SESSION['owned'][$ref]);
 <label>Programme<select name="programme" required><option value="">Select a programme</option><option>Computing</option><option>Design</option><option>Business</option></select></label>
 <label>Personal statement<textarea name="statement" rows="4" maxlength="1500" required placeholder="What interests you about this programme?"></textarea></label>
 <h2><em>02</em> Supporting files</h2>
-<label>Application document <small>PDF · up to 5 MiB</small><input type="file" name="pdf" accept=".pdf" required></label>
-<label>Introduction video <small>MP4 or WebM · up to 30 MiB</small><input type="file" name="video" accept=".mp4,.webm" required></label>
+<label>Application document <small>PDF · up to <?= setting('MAX_PDF_MB',5) ?> MiB</small><input type="file" name="pdf" data-limit="<?= setting('MAX_PDF_MB',5) ?>" accept=".pdf" required></label>
+<label>Introduction video <small>MP4 or WebM · up to <?= setting('MAX_VIDEO_MB',30) ?> MiB</small><input type="file" name="video" data-limit="<?= setting('MAX_VIDEO_MB',30) ?>" accept=".mp4,.webm" required></label>
 <label class="agree"><input type="checkbox" name="agree" value="yes" required>I am using fictional details and sample files only. This trial stores submissions until the operator resets it.</label>
 <progress hidden max="100" aria-label="Upload progress"></progress>
 <div role="alert"></div>

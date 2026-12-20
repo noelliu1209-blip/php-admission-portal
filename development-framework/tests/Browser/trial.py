@@ -64,7 +64,7 @@ with sync_playwright() as p:
     page.set_viewport_size({'width':375,'height':812})
     page.goto(url)
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
-    data = dict(sample,agree='yes',csrf=page.locator('[name=csrf]').input_value(),
+    data = dict(sample,request=page.locator('[name=request]').input_value(),agree='yes',csrf=page.locator('[name=csrf]').input_value(),
                 pdf=upload(pdf,'application/pdf'),video=upload(video,'video/mp4'))
     def submit(**extra):
         return page.request.post(url+'/submit.php',multipart={**data,**extra})

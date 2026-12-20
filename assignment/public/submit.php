@@ -3,16 +3,7 @@ declare(strict_types=1);
 require dirname(__DIR__).'/src/common.php';
 header('Content-Type: application/json');
 
-function fail(int $status, string $message): never {
-    http_response_code($status);
-    echo json_encode(['error'=>$message]);
-    exit;
-}
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') fail(405,'Use the application form.');
-if ((int)($_SERVER['CONTENT_LENGTH'] ?? 0)>41943040) fail(413,'Request exceeds 40 MiB.');
-if (!isset($_SESSION['csrf']) || !is_string($_POST['csrf'] ?? null)
-    || !hash_equals($_SESSION['csrf'],$_POST['csrf'])) fail(403,'Refresh the form and try again.');
-
+$token=requestKey();
 $moved = [];
 try {
     $name = field('name',100);
@@ -27,7 +18,7 @@ try {
         throw new InvalidArgumentException('Select a programme and confirm the privacy notice.');
     if (count($_FILES)!==2) throw new InvalidArgumentException('Attach one PDF and one video.');
     $files = [];
-    foreach (['pdf'=>5,'video'=>30] as $kind=>$limit) {
+    foreach (['pdf'=>setting('MAX_PDF_MB',5),'video'=>setting('MAX_VIDEO_MB',30)] as $kind=>$limit) {
         $file = $_FILES[$kind] ?? null;
         if (!$file || $file['error']!==UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])
             || !$file['size'] || $file['size']>$limit*1048576)
@@ -41,7 +32,7 @@ try {
     }
     $ref = bin2hex(random_bytes(16));
     $db = database();
-    $db->beginTransaction();
+    admission($db,$token,false,array_sum(array_column($files,3)));
     $db->prepare('INSERT INTO applications (reference,full_name,email,phone,programme,statement_text) VALUES (?,?,?,?,?,?)')
        ->execute([$ref,$name,$email,$phone,$programme,$statement]);
     $insert = $db->prepare('INSERT INTO application_files (reference,kind,storage_key,mime,bytes) VALUES (?,?,?,?,?)');
@@ -50,11 +41,13 @@ try {
         if (!move_uploaded_file($tmp,UPLOADS.$key)) throw new RuntimeException();
         $moved[] = UPLOADS.$key;
     }
+    $db->prepare('INSERT INTO receipts VALUES (?,?)')->execute([$token,$ref]);
+    if (processing()!=='off') {
+        $db->prepare('INSERT INTO processing_jobs(reference,scan_required) VALUES (?,?)')
+           ->execute([$ref,(int)(processing()==='scan')]);
+    }
     $db->commit();
-    $_SESSION['owned'][$ref] = true;
-    unset($_SESSION['csrf']);
-    http_response_code(201);
-    echo json_encode(['reference'=>$ref]);
+    receipt($ref, processing()==='off'?201:202);
 } catch (InvalidArgumentException $e) {
     fail(422,$e->getMessage());
 } catch (Throwable) {

@@ -1,7 +1,20 @@
 name: linden-trial
+x-settings: &settings
+  DB_PASS: ${DB_PASS:?Run bash setup.sh}
+  ACTIVE_UPLOADS: ${ACTIVE_UPLOADS:-10}
+  MAX_PDF_MB: ${MAX_PDF_MB:-5}
+  MAX_VIDEO_MB: ${MAX_VIDEO_MB:-30}
+  QUEUE_LIMIT: ${QUEUE_LIMIT:-100}
+  RESERVATION_SECONDS: ${RESERVATION_SECONDS:-180}
+  STORAGE_LIMIT_MB: ${STORAGE_LIMIT_MB:-1024}
+  PROCESSING: ${PROCESSING:-off}
+  SCAN_TIMEOUT: ${SCAN_TIMEOUT:-60}
+  JOB_ATTEMPTS: ${JOB_ATTEMPTS:-3}
 services:
   db:
     image: mysql:8.4
+    cpus: ${DB_CPU:-1}
+    mem_limit: ${DB_MEMORY:-1536m}
     environment:
       MYSQL_RANDOM_ROOT_PASSWORD: "yes"
       MYSQL_DATABASE: admission
@@ -16,8 +29,9 @@ services:
       retries: 40
   web:
     build: .
-    environment:
-      DB_PASS: ${DB_PASS}
+    environment: *settings
+    cpus: ${WEB_CPU:-1}
+    mem_limit: ${WEB_MEMORY:-768m}
     depends_on:
       db:
         condition: service_healthy
@@ -25,6 +39,26 @@ services:
       - "127.0.0.1:${WEB_PORT:-8080}:80"
     volumes:
       - files:/private/uploads
+  worker:
+    profiles: [processing]
+    build: .
+    command: ["php","/var/www/src/worker.php"]
+    user: www-data
+    restart: on-failure:3
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes: ["files:/private/uploads:ro"]
+    environment: *settings
+    cpus: ${WORKER_CPU:-0.5}
+    mem_limit: ${WORKER_MEMORY:-256m}
+  scanner:
+    profiles: [antivirus]
+    image: clamav/clamav:stable
+    cpus: ${SCAN_CPU:-1}
+    mem_limit: ${SCAN_MEMORY:-4g}
+    volumes: ["definitions:/var/lib/clamav"]
 volumes:
+  definitions:
   records:
   files:
