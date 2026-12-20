@@ -29,3 +29,6 @@ Open http://127.0.0.1:8080/ and follow the [sample walkthrough](assignment/READM
 
 ## Capacity and recovery
 See the [operator runbook](docs/OPERATIONS.md) for live modes, queue limits, worker profiles and failure handling.
+
+## Engineering documentation
+[Development phases](docs/DEVELOPMENT-PLAN.md) · [Workflow](development-framework/codex/DEVELOPMENT-FLOW.md) · [Rules](development-framework/codex/RULES.md) · [CI and delivery](docs/CI-CD.md) · [Monitoring roadmap](development-framework/security/MONITORING.md) · [Changelog](CHANGELOG.md)
